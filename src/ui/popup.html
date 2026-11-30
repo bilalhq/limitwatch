@@ -1,0 +1,126 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="common.css">
+<style>
+  .card { position: absolute; inset: 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; }
+  header { display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px; border-bottom: 1px solid var(--line); }
+  header .title { font-weight: 600; font-size: 14px; flex: 1; }
+  header .plan { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: var(--panel); color: var(--muted); margin-left: 6px; font-weight: 500; }
+  .icon-btn { background: none; border: 0; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; color: var(--muted); }
+  .icon-btn:hover { background: var(--panel); color: var(--text); }
+  .icon-btn svg { width: 16px; height: 16px; }
+  main { flex: 1; overflow-y: auto; padding: 6px 14px 12px; }
+  .limit { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .limit:last-child { border-bottom: 0; }
+  .row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+  .label { font-weight: 500; }
+  .pct { font-size: 18px; font-weight: 600; }
+  .sub { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .warn { margin-top: 4px; font-size: 12px; color: var(--amber); }
+  h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
+  .spend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { background: var(--panel); border-radius: 8px; padding: 8px 10px; }
+  .stat .v { font-size: 17px; font-weight: 600; }
+  .stat .k { font-size: 11px; color: var(--muted); }
+  .days { display: flex; align-items: flex-end; gap: 4px; height: 44px; margin-top: 10px; }
+  .days div { flex: 1; background: var(--accent); border-radius: 3px 3px 0 0; min-height: 2px; opacity: .85; }
+  .daylabels { display: flex; gap: 4px; font-size: 10px; color: var(--muted); margin-top: 3px; }
+  .daylabels span { flex: 1; text-align: center; }
+  .fam { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; }
+  footer { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  footer .grow { flex: 1; }
+  .link { background: none; border: 0; color: var(--accent); padding: 0; }
+  .empty { text-align: center; padding: 30px 10px; }
+  .primary { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 16px; font-weight: 600; }
+  .error { margin: 10px 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); font-size: 12px; }
+  /* settings */
+  .set { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; }
+  .set input[type=number] { width: 64px; }
+  .set input[type=text], .set input[type=url] { width: 100%; }
+  input, select { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+  .stack { display: flex; flex-direction: column; gap: 6px; padding: 6px 0 4px 22px; }
+  .checks { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 4px 0; }
+  .note { font-size: 11px; color: var(--muted); }
+  .hidden { display: none !important; }
+  .update { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 2px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 14%, transparent); font-size: 12px; }
+  .update button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 4px 10px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="card">
+  <header>
+    <div class="title" id="title">Limitwatch</div>
+    <button class="icon-btn" id="btnRefresh" title="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+    <button class="icon-btn" id="btnSettings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  </header>
+
+  <main id="viewMain"></main>
+
+  <main id="viewSettings" class="hidden">
+    <h3>General</h3>
+    <label class="set">Refresh every (minutes) <input type="number" min="1" max="60" data-k="refreshMinutes"></label>
+    <label class="set">Tray icon shows
+      <select data-k="trayMetric"><option value="auto">Tighter of session / weekly</option><option value="session">Session</option><option value="weekly">Weekly</option></select>
+    </label>
+    <label class="set">Show pace marker and forecast <input type="checkbox" data-k="showPace"></label>
+    <label class="set">Start with Windows <input type="checkbox" data-k="startAtLogin"></label>
+
+    <h3>Floating widget</h3>
+    <label class="set">Show widget (Ctrl+Shift+U) <input type="checkbox" data-k="widget.visible"></label>
+    <label class="set">Design <select data-k="widget.style"><option value="bars">Bars</option><option value="ring">Ring</option></select></label>
+    <div class="set">Limits to show</div>
+    <div class="checks" id="widgetKeys"></div>
+    <label class="set">Leading limit (ring) <select data-k="widget.lead" id="widgetLead"></select></label>
+
+    <h3>Alerts</h3>
+    <label class="set">Desktop alerts <input type="checkbox" data-k="alerts.enabled"></label>
+    <label class="set">Warning at % <input type="number" min="1" max="100" data-k="alerts.warn"></label>
+    <label class="set">Critical at % <input type="number" min="1" max="100" data-k="alerts.critical"></label>
+    <div class="set">Alert on</div>
+    <div class="checks">
+      <label><input type="checkbox" data-k="alerts.kinds.session"> Session</label>
+      <label><input type="checkbox" data-k="alerts.kinds.weekly"> Weekly</label>
+      <label><input type="checkbox" data-k="alerts.kinds.model"> Per-model caps</label>
+    </div>
+    <label class="set">Notify when a limit resets <input type="checkbox" data-k="alerts.resetNote"></label>
+    <label class="set">Also send to phone, Slack or Discord <input type="checkbox" data-k="alerts.forward.enabled"></label>
+    <div class="stack" id="fwd">
+      <label><input type="checkbox" data-k="alerts.forward.ntfy.enabled"> ntfy</label>
+      <input type="url" placeholder="https://ntfy.sh" data-k="alerts.forward.ntfy.server">
+      <input type="text" placeholder="topic (pick something hard to guess)" data-k="alerts.forward.ntfy.topic">
+      <label><input type="checkbox" data-k="alerts.forward.slack.enabled"> Slack incoming webhook</label>
+      <input type="url" placeholder="https://hooks.slack.com/services/…" data-k="alerts.forward.slack.webhook">
+      <label><input type="checkbox" data-k="alerts.forward.discord.enabled"> Discord webhook</label>
+      <input type="url" placeholder="https://discord.com/api/webhooks/…" data-k="alerts.forward.discord.webhook">
+      <div class="note">Messages contain only the limit name, percentage and reset time.</div>
+    </div>
+    <div class="set"><button class="link" id="btnTest">Send test alert</button><span class="note" id="testResult"></span></div>
+
+    <h3>Account</h3>
+    <div class="set"><span id="acct" class="muted"></span><button class="link" id="btnAcct"></button></div>
+
+    <h3>About</h3>
+    <label class="set">Install updates automatically <input type="checkbox" data-k="autoUpdate"></label>
+    <div class="set"><span id="ver" class="muted"></span><button class="link" id="btnCheck">Check for updates</button></div>
+    <div class="set">
+      <button class="link" id="btnRepo">GitHub</button>
+      <button class="link" id="btnPrivacy">Privacy</button>
+      <button class="link" id="btnLogs">Open logs</button>
+      <button class="link" id="btnQuit">Quit</button>
+    </div>
+    <div class="note">Limitwatch is an independent app. It is not made by, affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.</div>
+  </main>
+
+  <footer>
+    <span id="updated" class="grow"></span>
+    <button class="link" id="btnWidget">Widget</button>
+    <button class="link" id="btnWeb">claude.ai ↗</button>
+  </footer>
+</div>
+<script src="common.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
