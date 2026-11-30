@@ -44,7 +44,7 @@ npm run dist       # build the installer and portable exe into dist/ (no upload)
 2. Commit, then tag and push: `git tag v1.0.1 && git push --follow-tags`.
 3. The **Release** GitHub Action builds both exes and publishes a GitHub Release. Installed copies pick up the update within 6 hours.
 
-To build and publish from your own PC instead, run `$env:GH_TOKEN="<token with repo scope>"; npm run release`.
+To build from your own PC instead, run `$env:GH_TOKEN="<token with repo scope>"; npm run release`. This uploads to a **draft** release; publish the draft on GitHub when it's complete.
 
 ### Code signing (optional)
 
