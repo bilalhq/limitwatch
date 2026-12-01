@@ -1,8 +1,12 @@
+<p align="center"><img src="docs/images/banner.png" alt="Limitwatch: your Claude plan limits, always in view" width="100%"></p>
+
 # Limitwatch: usage meter for Claude
 
 A small Windows tray app that shows your Claude plan limits at a glance: the 5-hour session, the weekly limit and any per-model caps, with reset countdowns, pace forecasts and alerts before you run out.
 
 > Independent open-source project. Not made by, affiliated with or endorsed by Anthropic.
+
+<p align="center"><img src="docs/images/desktop.png" alt="Limitwatch popup open above the Windows tray, with the floating widget on the desktop" width="100%"></p>
 
 ## Download
 
@@ -21,6 +25,12 @@ Windows 10 or 11, 64-bit. If Windows SmartScreen says "Windows protected your PC
 - **Alerts.** You get desktop notifications at 80% and 95% (you can change these) and a note when a limit resets. They can also go to [ntfy](https://ntfy.sh) on your phone, Slack or Discord.
 - **Claude Code spend estimate.** You get today's figure, the last 7 days and a per-model breakdown, worked out locally from Claude Code's logs at API prices.
 - It starts with Windows, follows the light or dark theme, and updates itself.
+
+### Screenshots
+
+<p align="center"><img src="docs/images/gallery.png" alt="Popup, floating widget (bars and ring) and settings in light and dark themes" width="100%"></p>
+
+<sub>Screenshots use sample data.</sub>
 
 ## How it works
 
