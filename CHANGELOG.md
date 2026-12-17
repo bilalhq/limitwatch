@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (2026-12-17)
+
+- Show per-model weekly limits that claude.ai now sends only in its `limits` list, such as Fable
+
 ## 1.0.0 (2026-11-30)
 
 First public release.

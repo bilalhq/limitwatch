@@ -1,7 +1,7 @@
 {
   "name": "limitwatch",
   "productName": "Limitwatch",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Windows tray meter for your Claude plan limits: session, weekly and per-model usage with alerts and Claude Code spend estimates.",
   "main": "src/main.js",
   "author": "Bilal Hussain",

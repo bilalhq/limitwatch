@@ -23,6 +23,41 @@ test('parseUsage keeps limits with utilization and orders them', () => {
   assert.equal(limits[2].label, 'Weekly · New thing');
 });
 
+test('parseUsage reads scoped limits from the limits list (Fable weekly)', () => {
+  const resets = '2026-12-21T09:00:00+00:00';
+  const limits = parseUsage({
+    five_hour: { utilization: 14, resets_at: '2026-12-17T12:00:00+00:00' },
+    seven_day: { utilization: 30, resets_at: resets },
+    seven_day_opus: null,
+    limits: [
+      { kind: 'session', group: 'session', percent: 14, resets_at: '2026-12-17T12:00:00+00:00', scope: null },
+      { kind: 'weekly_all', group: 'weekly', percent: 30, resets_at: resets, scope: null },
+      { kind: 'weekly_scoped', group: 'weekly', percent: 49, percent_precise: 48.1, resets_at: resets,
+        scope: { model: { id: null, display_name: 'Fable' }, surface: null }, scope_key: 'fable' },
+      { kind: 'weekly_scoped', group: 'weekly', percent: 5, resets_at: resets,
+        scope: { model: null, surface: { display_name: 'Claude Design' } }, scope_key: 'new_surface' },
+      { kind: 'weekly_scoped', group: 'weekly', percent: null, scope_key: 'broken' },
+      'junk'
+    ]
+  });
+  assert.deepEqual(limits.map((l) => l.key), ['five_hour', 'seven_day', 'seven_day_new_surface', 'seven_day_fable']);
+  const fable = limits.find((l) => l.key === 'seven_day_fable');
+  assert.equal(fable.label, 'Weekly · Fable');
+  assert.equal(fable.kind, 'model');
+  assert.equal(fable.pct, 49);
+  assert.equal(fable.windowMs, 7 * 86400e3);
+  assert.equal(fable.resetsAt, Date.parse(resets));
+  assert.equal(limits[2].label, 'Weekly · Claude Design');
+});
+
+test('parseUsage prefers the top-level field when both forms exist', () => {
+  const limits = parseUsage({
+    seven_day_fable: { utilization: 40, resets_at: null },
+    limits: [{ kind: 'weekly_scoped', group: 'weekly', percent: 49, scope_key: 'fable' }]
+  });
+  assert.deepEqual(limits.map((l) => [l.key, l.pct]), [['seven_day_fable', 40]]);
+});
+
 test('parseUsage tolerates junk', () => {
   assert.deepEqual(parseUsage(null), []);
   assert.deepEqual(parseUsage('x'), []);
